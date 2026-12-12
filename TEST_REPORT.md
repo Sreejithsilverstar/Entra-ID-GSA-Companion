@@ -8,6 +8,10 @@
 
 Maintainer-provided screenshots show the extension installed and connected, the floating checker opening on Web Filtering Policies (V2), and a successful live lookup for `netflix.com`: Streaming Media And Downloads, group HighBandwidth. This validates the demonstrated end-to-end path in one tenant, not every supported browser or configuration.
 
+## v0.4.0 preliminary checks
+
+The committed content script parsed successfully. Five isolated mock-DOM checks of command-anchor selection passed: V2 command bar, V1 command bar, unrelated page, missing Refresh command, and narrow command bar. These checks do not establish actual portal placement or full UI behavior.
+
 ## v0.4.0 validation pending
 
 Confirm the new command-bar placement on V1/V2, fallback placement, narrow windows, portal navigation and re-rendering, connection label, tenant ID display, and rerun the automated tests. Validate Edge and Chrome separately, tenant switching, expiry, consent revocation, MFA/CA, and independent security review before wider distribution. The inline panel shares the portal DOM; shadow DOM is not a security boundary.
