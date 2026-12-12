@@ -15,8 +15,6 @@ I created this free community project after seeing customers struggle to find th
 
 ## How to install
 
-> Repository setup in progress: the documentation is available, but the extension source and assets must still be uploaded before these installation steps can be used.
-
 1. Download the source ZIP from GitHub (Code > Download ZIP), or clone the repository.
 2. Extract the ZIP and open `edge://extensions` or `chrome://extensions`.
 3. Enable Developer mode and select **Load unpacked**.
@@ -32,7 +30,7 @@ No build or npm install is required. The extension is not yet published to eithe
 - Displays the connected tenant and lookup timestamp.
 - Uses the customer's own delegated Entra permissions. No publisher backend or client secret is required.
 
-<!-- Interface illustration will be added with the source files. -->
+![Illustrative category checker interface](docs/images/category-checker.svg)
 
 *Illustration only; not a live Entra screenshot. Menu placement depends on the portal layout.*
 
