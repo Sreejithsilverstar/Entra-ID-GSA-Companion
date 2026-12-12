@@ -1,0 +1,45 @@
+name: Extension Validation
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Validate JavaScript
+        run: |
+          find extension -name '*.js' -exec node --check {} \;
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Validate extension version
+        run: |
+          node --input-type=module -e "
+            import fs from 'node:fs';
+            const m = JSON.parse(fs.readFileSync('extension/manifest.json'));
+            const p = JSON.parse(fs.readFileSync('package.json'));
+            if (m.manifest_version !== 3 || m.version !== p.version) {
+              process.exit(1);
+            }
+            console.log('Manifest and package version validated:', m.version);
+          "
