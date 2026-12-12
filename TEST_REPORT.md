@@ -40,6 +40,6 @@ The maintainer-provided copy of `GSA_Companion_v0.5.0_extension.zip` (31,961 byt
 
 ## GitHub security alert status — 12 December 2026
 
-The maintainer reported no GitHub security alerts on 12 December 2026. The accompanying repository Security and quality overview screenshot confirms that Dependabot alerts, code scanning alerts, secret scanning alerts, the security policy and security advisories are enabled. Private vulnerability reporting was disabled at the time of the screenshot; enabling it is recommended before wider community distribution.
+The maintainer reported no GitHub security alerts on 12 December 2026. The accompanying repository Security and quality overview screenshot confirms that Dependabot alerts, code scanning alerts, secret scanning alerts, the security policy and security advisories are enabled. Private vulnerability reporting was disabled at the time of the screenshot and was subsequently enabled by the maintainer on 12 December 2026 (maintainer-reported).
 
 The overview screenshot confirms feature enablement, not the individual alert counts. The no-alert status is maintainer-reported; individual alert inventories have not been independently inspected. A lack of reported alerts is not proof of the absence of vulnerabilities. Independent security review and broader live browser/tenant testing remain pending.
