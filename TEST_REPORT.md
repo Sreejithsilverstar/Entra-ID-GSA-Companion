@@ -1,5 +1,13 @@
-# v0.3.0 test report
+# Validation report — v0.4.0 developer preview
 
-17 automated Node tests passed (10 retained core tests, 7 mock worker tests; rerun after styling changes). Checks cover URL validation, endpoint/method restriction, PKCE, OAuth state/callback checks, token response, sender restrictions, session status without token leakage, wrong tenant, invalid URL, result projection, basic throttling and expiry. JS syntax checks passed. ZIP structure verified. No network calls to Microsoft were made by tests.
+## v0.3.0 historical automated tests
 
-Pending: real browser installation, portal menu/inline rendering, live authentication/SPA redirect behavior, real Graph result, tenant switching/consent/MFA/CA, independent security review, production approval and store certification. The inline panel uses shadow DOM for presentation isolation, not a security boundary. Use a lab only.
+17 automated Node tests passed (10 core and 7 mock worker tests). Syntax and ZIP checks passed. These tests did not call Microsoft Graph.
+
+## Live lab evidence — 12 December 2026 (v0.3.0)
+
+Maintainer-provided screenshots show the extension installed and connected, the floating checker opening on Web Filtering Policies (V2), and a successful live lookup for `netflix.com`: Streaming Media And Downloads, group HighBandwidth. This validates the demonstrated end-to-end path in one tenant, not every supported browser or configuration.
+
+## v0.4.0 validation pending
+
+Confirm the new command-bar placement on V1/V2, fallback placement, narrow windows, portal navigation and re-rendering, connection label, tenant ID display, and rerun the automated tests. Validate Edge and Chrome separately, tenant switching, expiry, consent revocation, MFA/CA, and independent security review before wider distribution. The inline panel shares the portal DOM; shadow DOM is not a security boundary.

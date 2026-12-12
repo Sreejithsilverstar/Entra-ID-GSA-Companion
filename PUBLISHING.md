@@ -1,4 +1,4 @@
-# Community release checklist — v0.3.0
+# Community release checklist — v0.4.0
 
 Developer preview only. Do not distribute for production use until the Graph beta restriction, applicable API terms, tenant licensing and store requirements are addressed. Obtain GSA product team guidance. Run tests and complete a live lab pilot in Edge and Chrome. Have the code independently reviewed, particularly content-script and OAuth security.
 

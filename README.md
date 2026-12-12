@@ -6,7 +6,7 @@ I created this free community project after seeing customers struggle to find th
 
 **Author:** Sreejith Reghunathan Pillai, Microsoft MVP
 
-> Developer preview (v0.3.0). Initial testing shows a connected session and the checker opening in the live Entra portal. Successful category retrieval, tenant switching and broader security validation remain pending. Use a test tenant and a dedicated browser profile.
+> Developer preview (v0.4.0). Version 0.3.0 was validated in a live test tenant for sign-in, portal integration and a successful category lookup. The updated command-bar placement in v0.4.0 still needs live testing. Use a test tenant and dedicated browser profile.
 
 ## Supported browsers
 
@@ -25,28 +25,31 @@ No build or npm install is required. The extension is not yet published to eithe
 
 ## Features
 
-- Adds a URL Category Checker option near Web filtering policies on recognized Global Secure Access pages. If the navigation entry cannot be located, a floating button is displayed instead.
+- Adds a URL Category Checker command beside Create policy / Refresh on supported Web Filtering Policies pages when the command bar is detected. Falls back to the navigation entry or floating button on other supported GSA layouts.
 - Retrieves the web category and category group directly from Microsoft Graph.
-- Displays the connected tenant and lookup timestamp.
+- Shows a shortened tenant ID and lookup timestamp. Select Connection settings to view the full tenant ID.
 - Uses the customer's own delegated Entra permissions. No publisher backend or client secret is required.
 
-### Screenshots from the Entra admin center
+### Live validation
 
-The following screenshots show the connection settings and the checker in a test tenant. Identifiers are redacted. In this portal layout, the extension uses its floating launcher.
+On 12 December 2026, v0.3.0 successfully returned the following result in a test tenant:
 
-**1. Connect the extension to Microsoft Entra ID**
+| URL | Web category | Category group |
+| --- | --- | --- |
+| `netflix.com` | Streaming Media And Downloads | HighBandwidth |
+
+The test confirmed extension installation, sign-in, the floating portal launcher and a live Graph result. The v0.4.0 command-bar placement is a new change and has not yet been verified in the live portal.
+
+<!-- Screenshot files: upload redacted docs/images/live-category-result.webp, connection-settings.webp, portal-launcher.webp and portal-checker.webp, then uncomment the image links below. -->
+<!--
+![Live category result in Entra (v0.3.0)](docs/images/live-category-result.webp)
 
 ![Connected extension settings](docs/images/connection-settings.webp)
 
-**2. Open Web content filtering policies**
+![Floating URL Category Checker launcher (v0.3.0)](docs/images/portal-launcher.webp)
 
-![URL Category Checker launcher](docs/images/portal-launcher.webp)
-
-**3. Open URL Category Checker and enter a website**
-
-![Inline URL Category Checker](docs/images/portal-checker.webp)
-
-The screenshots show the initial connected session and portal integration, not a completed category lookup.
+![Inline URL Category Checker (v0.3.0)](docs/images/portal-checker.webp)
+-->
 
 ## How to configure
 
@@ -72,11 +75,11 @@ Under **API permissions**, add Microsoft Graph delegated `NetworkAccess.Read.All
 3. Select **Sign in** and authenticate with a work or school account with the active Global Secure Access Administrator role and the necessary GSA licensing and provisioning.
 4. Complete MFA or Conditional Access requirements when prompted.
 
-The extension uses its own OAuth authorization code flow with PKCE; it does not extract the portal's access token. SPA token redemption in the installed extension is still pending live validation.
+The extension uses its own OAuth authorization code flow with PKCE; it does not extract the portal's access token. SPA sign-in and token redemption were demonstrated in the v0.3.0 test tenant.
 
 ### 3. Check a URL
 
-Navigate to **Global Secure Access > Secure > Web filtering policies** and refresh the portal tab. Select **URL Category Checker**, verify that the displayed connected tenant matches the portal, enter a public URL and select **Check category**.
+Navigate to **Global Secure Access > Secure > Web filtering policies** and refresh the portal tab. Select **URL Category Checker** next to the policy commands (or the navigation/floating fallback). Check the shortened tenant ID against your portal; open **Connection settings** to see the full tenant ID, enter a public URL and select **Check category**.
 
 For example, Microsoft documents `msn.com/en-us/sports` as returning `Sports` and `GeneralSurfing`. Actual results may change. This is a category lookup, not a test of whether a particular security profile permits or blocks traffic.
 
@@ -101,7 +104,7 @@ There is no publisher backend, telemetry or saved lookup history. The entered pu
 
 | Issue | What to check |
 | --- | --- |
-| Checker not displayed | Reload the extension and Entra page; use a recognized GSA page. Menu matching is best effort. |
+| Checker not displayed | Reload the extension and Entra page; use a recognized GSA page. Command-bar and navigation matching are best effort. |
 | Redirect mismatch | Copy the exact redirect URI again; register the URI for each browser installation. |
 | AADSTS9002326 / AADSTS9002327 | Check SPA redirect registration and sign-in logs. Do not add a secret or enable implicit grants to bypass an error. |
 | HTTP 401 | Reconnect the extension. |
@@ -114,7 +117,7 @@ Plain JavaScript, HTML and CSS; no dependencies or build step. Run `npm test` us
 
 ```text
 extension/     Browser extension (load unpacked here)
-docs/images/   Documentation illustrations
+docs/images/   Documentation screenshots and illustrations
 tests/         Automated tests
 README.md      Installation and configuration
 CHANGELOG.md   Release history
