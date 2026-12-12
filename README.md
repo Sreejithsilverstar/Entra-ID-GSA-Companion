@@ -65,12 +65,18 @@ In your test tenant, navigate to **Entra ID > App registrations > New registrati
 - Implicit grants: disabled
 - Client secret: not required
 
+![Register a single-tenant Microsoft Entra application with a SPA redirect URI](docs/images/app-registration.webp)
+
 Under **API permissions**, add the following Microsoft Graph delegated permissions:
 
 | Permission | Requirement | Purpose |
 | --- | --- | --- |
 | `NetworkAccess.Read.All` | Required | Retrieve the web category and category group |
 | `User.Read` | Optional | Retrieve the tenant name and initial domain |
+
+![Configure Microsoft Graph delegated API permissions for GSA Companion](docs/images/api-permissions.webp)
+
+*The screenshot shows the configured permissions before administrator consent is granted.*
 
 `NetworkAccess.Read.All` is the least-privileged delegated Graph permission documented for the [category lookup API](https://learn.microsoft.com/en-us/graph/api/networkaccess-connectivity-getwebcategorybyurl?view=graph-rest-beta). It also grants other Global Secure Access read permissions, although the extension does not expose those operations.
 
