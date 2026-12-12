@@ -6,7 +6,7 @@ I created this free community project after seeing customers struggle to find th
 
 **Author:** Sreejith Reghunathan Pillai, Microsoft MVP
 
-> Developer preview (v0.5.0). Live sign-in and Netflix categorization succeeded in v0.3.0 and v0.4.0. The bottom-right panel and optional tenant metadata in v0.5.0 require live validation. Use a test tenant and dedicated browser profile.
+> Developer preview (v0.5.0). Validated in a live test tenant on 12 December 2026: sign-in, tenant metadata, bottom-right panel and URL category lookup. Use a test tenant and dedicated browser profile; broader validation is pending.
 
 ## Supported browsers
 
@@ -30,26 +30,31 @@ No build or npm install is required. The extension is not yet published to eithe
 - Opens the checker at the bottom-right. Displays the full tenant ID, and optionally the connected organization's display name and initial onmicrosoft.com domain.
 - Uses the customer's own delegated Entra permissions. No publisher backend or client secret is required.
 
+### Screenshots from the Entra admin center
+
+**URL category lookup (v0.5.0)**
+
+The checker displays the connected tenant name, initial onmicrosoft.com domain and tenant ID, with the result directly inside the Web Filtering Policies (V2) page.
+
+![Successful URL category lookup in Microsoft Entra](docs/images/live-category-result.webp)
+
+**Connection settings (v0.5.0)**
+
+The extension uses a separate Microsoft sign-in and supports optional tenant details.
+
+![Connected tenant settings](docs/images/connection-settings.webp)
+
+*Actual test-tenant screenshots with identifying details redacted.*
+
 ### Live validation
 
-On 12 December 2026, v0.3.0 successfully returned the following result in a test tenant:
+On 12 December 2026, v0.5.0 returned this result in a live test tenant:
 
 | URL | Web category | Category group |
 | --- | --- | --- |
 | `netflix.com` | Streaming Media And Downloads | HighBandwidth |
 
-The test confirmed extension installation, sign-in, the floating portal launcher and a live Graph result. A v0.4.0 screenshot also confirms a successful Netflix result and the Connection settings label; the floating launcher remained in use. New v0.5.0 metadata and panel placement are pending live testing.
-
-<!-- Screenshot files: upload redacted docs/images/live-category-result.webp, connection-settings.webp, portal-launcher.webp and portal-checker.webp, then uncomment the image links below. -->
-<!--
-![Live category result in Entra (v0.3.0)](docs/images/live-category-result.webp)
-
-![Connected extension settings](docs/images/connection-settings.webp)
-
-![Floating URL Category Checker launcher (v0.3.0)](docs/images/portal-launcher.webp)
-
-![Inline URL Category Checker (v0.3.0)](docs/images/portal-checker.webp)
--->
+The test confirmed sign-in, tenant name and initial domain retrieval, full tenant ID display, bottom-right checker rendering and a successful Microsoft Graph lookup. Command-bar placement, category-only mode, tenant switching and broader security validation remain pending.
 
 ## How to configure
 
@@ -79,7 +84,7 @@ The extension uses its own OAuth authorization code flow with PKCE; it does not 
 
 ### 3. Check a URL
 
-Navigate to **Global Secure Access > Secure > Web filtering policies** and refresh the portal tab. Select **URL Category Checker** next to the policy commands (or the navigation/floating fallback). verify that the full connected tenant ID matches the portal, enter a public URL and select **Check category**.
+Navigate to **Global Secure Access > Secure > Web filtering policies** and refresh the portal tab. Select **URL Category Checker** next to the policy commands (or the navigation/floating fallback). Verify that the full connected tenant ID matches the portal, enter a public URL and select **Check category**.
 
 For example, Microsoft documents `msn.com/en-us/sports` as returning `Sports` and `GeneralSurfing`. Actual results may change. This is a category lookup, not a test of whether a particular security profile permits or blocks traffic.
 

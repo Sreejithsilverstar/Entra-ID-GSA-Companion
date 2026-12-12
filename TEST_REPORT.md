@@ -1,4 +1,4 @@
-# Validation report — v0.4.0 developer preview
+# Validation report — v0.5.0 developer preview
 
 ## v0.3.0 historical automated tests
 
@@ -18,4 +18,4 @@ Confirm the new command-bar placement on V1/V2, fallback placement, narrow windo
 
 ## v0.5.0
 
-Maintainer screenshot confirms v0.4.0 returned Netflix's category successfully, showed Connection settings, and used the floating launcher; the panel was at the upper right. v0.5.0 restores bottom-right placement and adds optional tenant metadata. Live validation of the new version is pending, including User.Read consent, initial domain detection, metadata failures and tenant switching.
+Maintainer screenshot confirms v0.4.0 returned Netflix's category successfully, showed Connection settings, and used the floating launcher; the panel was at the upper right. v0.5.0 restores bottom-right placement and adds optional tenant metadata. Maintainer-provided screenshots dated 12 December 2026 confirm the v0.5.0 connected settings, display of organization name and initial onmicrosoft.com domain, full tenant ID, bottom-right panel on Web Filtering Policies (V2), and a successful live Netflix lookup (Streaming Media And Downloads; HighBandwidth). The displayed retrieval timestamp is 2026-12-12T13:55:27.894Z. This demonstrates one live lab path. Command-bar placement, category-only mode, metadata failure handling, tenant switching, Edge/Chrome coverage, full automated regression tests for v0.5.0 and independent security review remain pending.

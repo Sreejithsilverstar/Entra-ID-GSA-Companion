@@ -4,7 +4,7 @@
 - Restore the bottom-right checker panel; retain command-bar/navigation/floating launcher fallbacks.
 - Display full tenant ID, organization display name and initial onmicrosoft.com domain.
 - Add optional delegated User.Read for tenant metadata, queried once on sign-in; category-only mode remains available.
-- Record successful v0.4.0 live lookup; v0.5.0 live validation pending.
+- Live test confirmed sign-in, tenant name and initial domain, full tenant ID, bottom-right panel and Netflix category lookup in v0.5.0. Broader validation remains pending.
 
 ## 0.4.0 — Developer preview
 - Prefer a URL Category Checker command beside Create policy / Refresh on Web Filtering Policies pages, with navigation and floating fallbacks.
