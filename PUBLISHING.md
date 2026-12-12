@@ -1,0 +1,7 @@
+# Community release checklist — v0.3.0
+
+Developer preview only. Do not distribute for production use until the Graph beta restriction, applicable API terms, tenant licensing and store requirements are addressed. Obtain GSA product team guidance. Run tests and complete a live lab pilot in Edge and Chrome. Have the code independently reviewed, particularly content-script and OAuth security.
+
+For customer-owned registration, each customer follows README.md. For a later multitenant app, configure organizational accounts, delegated NetworkAccess.Read.All only, publisher verification where available, no secret, and actual SPA redirect URI for each published extension ID. Set PUBLISHER_CLIENT_ID in extension/config.js and rebuild ZIP. Tenant consent and role are still required. Test tenant switching, session expiry, revoked consent, MFA, PIM, CA and errors. Confirm the published redirect and token exchange work before release. Do not claim live validation or production support based on unit tests.
+
+Publish versioned source and privacy notice to GitHub. Provide clear permission justification, security reporting contact and release notes. Do not include confidential tenant info or credentials. Use the browser stores for approved distribution, not developer mode for production. Microsoft Edge submission: https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension ; Chrome Web Store: https://developer.chrome.com/docs/webstore/prepare . Microsoft API terms: https://learn.microsoft.com/en-us/legal/microsoft-apis/terms-of-use .

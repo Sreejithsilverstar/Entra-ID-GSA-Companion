@@ -1,0 +1,3 @@
+# Privacy notice
+
+GSA Companion is a free independent community project by Sreejith Reghunathan Pillai, Microsoft MVP. No publisher backend, telemetry or lookup history is used. Tenant and application IDs are saved locally; access tokens are held in trusted memory-backed extension session storage. The submitted hostname/path and delegated token are sent to Microsoft Graph for a lookup. Do not submit confidential URLs; the portal DOM is shared. Microsoft processes authentication and lookup requests under its own terms. Disconnect or restart the browser to clear the session. Uninstall or clear extension data to remove saved settings. Tenant administrators can revoke consent. See the extension's bundled privacy notice for details.
