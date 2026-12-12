@@ -1,125 +1,146 @@
 # GSA Companion
 
-A browser extension for [Microsoft Entra Global Secure Access](https://entra.microsoft.com/) that adds a URL Category Checker to the Entra admin center.
+GSA Companion is a free, open-source browser extension for [Microsoft Entra Global Secure Access](https://entra.microsoft.com/) that provides URL category lookup directly within the Microsoft Entra admin center.
 
-I created this free community project after seeing customers struggle to find the actual web category assigned to a website while configuring web content filtering policies in Microsoft Entra Internet Access. The extension makes the lookup available in the portal without switching to Graph Explorer.
+I created this project after seeing customers face challenges in identifying website categories while configuring web content filtering policies in Microsoft Entra Internet Access. The extension makes category lookup available without switching to Graph Explorer.
 
 **Author:** Sreejith Reghunathan Pillai, Microsoft MVP
 
-> Developer preview (v0.5.0). Validated in a live test tenant on 12 December 2026: sign-in, tenant metadata, bottom-right panel and URL category lookup. Use a test tenant and dedicated browser profile; broader validation is pending.
-
-## Supported browsers
-
-- Microsoft Edge (Chromium)
-- Google Chrome (116 or later)
-
-## How to install
-
-1. Download the source ZIP from GitHub (Code > Download ZIP), or clone the repository.
-2. Extract the ZIP and open `edge://extensions` or `chrome://extensions`.
-3. Enable Developer mode and select **Load unpacked**.
-4. Select the `extension/` directory containing `manifest.json`.
-5. Pin GSA Companion to the browser toolbar.
-
-No build or npm install is required. The extension is not yet published to either browser store.
+> [v0.5.0 Community Preview](https://github.com/Sreejithsilverstar/Entra-ID-GSA-Companion/releases/tag/v0.5.0) — Validated in a live test tenant on 12 December 2026. Intended for testing and evaluation.
 
 ## Features
 
-- Adds a URL Category Checker command beside Create policy / Refresh on supported Web Filtering Policies pages when the command bar is detected. Falls back to the navigation entry or floating button on other supported GSA layouts.
-- Retrieves the web category and category group directly from Microsoft Graph.
-- Opens the checker at the bottom-right. Displays the full tenant ID, and optionally the connected organization's display name and initial onmicrosoft.com domain.
-- Uses the customer's own delegated Entra permissions. No publisher backend or client secret is required.
+- Check website categories directly within the Microsoft Entra admin center.
+- Retrieve the web category and category group from Microsoft Graph.
+- View the connected tenant ID, with optional tenant name and initial onmicrosoft.com domain.
+- Use your organization's own Microsoft Entra application registration and delegated permissions.
+- No external backend, client secrets or application permissions required.
 
-### Screenshots from the Entra admin center
+## Supported browsers
 
-**URL category lookup (v0.5.0)**
+Designed for Microsoft Edge (Chromium) and Google Chrome (116 or later). The current release has been demonstrated in a live test tenant; broader browser compatibility testing is pending.
 
-The checker displays the connected tenant name, initial onmicrosoft.com domain and tenant ID, with the result directly inside the Web Filtering Policies (V2) page.
+## Screenshots
+
+**URL category lookup**
 
 ![Successful URL category lookup in Microsoft Entra](docs/images/live-category-result.webp)
 
-**Connection settings (v0.5.0)**
-
-The extension uses a separate Microsoft sign-in and supports optional tenant details.
+**Connection settings**
 
 ![Connected tenant settings](docs/images/connection-settings.webp)
 
-*Actual test-tenant screenshots with identifying details redacted.*
+*Actual v0.5.0 test-tenant screenshots with identifying details redacted.*
 
-### Live validation
+## Prerequisites
 
-On 12 December 2026, v0.5.0 returned this result in a live test tenant:
+- A Microsoft Entra work or school account and a test tenant with applicable Global Secure Access licensing and access. Web content filtering is a Microsoft Entra Internet Access capability, also included in Microsoft Entra Suite. See the [Global Secure Access licensing overview](https://learn.microsoft.com/en-us/entra/global-secure-access/overview-what-is-global-secure-access#licensing-overview) for product licensing requirements. The category lookup API documentation does not specify a separate lookup-specific license.
+- A tenant-owned Microsoft Entra application registration and the delegated Microsoft Graph permissions described below.
+- Administrator consent for `NetworkAccess.Read.All`.
+- The appropriate Microsoft Entra role for web category lookup. Microsoft currently documents Global Secure Access Administrator for this operation. Use the least-privileged supported role and activate privileged access through PIM where applicable. Lower-privileged role alternatives have not been validated for this release.
 
-| URL | Web category | Category group |
-| --- | --- | --- |
-| `netflix.com` | Streaming Media And Downloads | HighBandwidth |
+## How to install
 
-The test confirmed sign-in, tenant name and initial domain retrieval, full tenant ID display, bottom-right checker rendering and a successful Microsoft Graph lookup. Command-bar placement, category-only mode, tenant switching and broader security validation remain pending.
+1. Open [GitHub Releases](https://github.com/Sreejithsilverstar/Entra-ID-GSA-Companion/releases/tag/v0.5.0) and download `GSA_Companion_v0.5.0_extension.zip` and `SHA256SUMS.txt`.
+2. Verify the downloaded ZIP's SHA256 hash against the checksum file before extracting it.
+3. Open `edge://extensions` or `chrome://extensions`.
+4. Enable Developer mode and select **Load unpacked**.
+5. Select the extracted folder containing `manifest.json`.
+6. Pin GSA Companion to the browser toolbar.
+
+No build or npm install is required. If using the repository source archive instead, select its `extension/` directory. The extension is not currently published in either browser store.
 
 ## How to configure
 
 ### 1. Register an application in Microsoft Entra ID
 
-Open the extension toolbar icon, expand **App registration & redirect URI**, and copy the exact redirect URI displayed.
+Open GSA Companion from the browser toolbar, expand **App registration & redirect URI**, and copy the exact redirect URI displayed.
 
-In your test tenant, go to **Entra ID > App registrations > New registration**.
+In your test tenant, navigate to **Entra ID > App registrations > New registration**.
 
 - Name: GSA Companion - Lab
 - Supported account types: Accounts in this organizational directory only
 - Authentication platform: Single-page application (SPA)
-- Redirect URI: exact value shown by the extension, typically `https://<extension-id>.chromiumapp.org/oauth2`
+- Redirect URI: exact value displayed by the extension, typically `https://<extension-id>.chromiumapp.org/oauth2`
 - Implicit grants: disabled
 - Client secret: not required
 
-Under **API permissions**, add Microsoft Graph delegated `NetworkAccess.Read.All`. For optional tenant name and initial domain, also add delegated `User.Read` (or leave the existing permission in place). Grant administrator consent for the required scopes according to your tenant's policy. Do not add application permissions. To use category lookup alone, clear **Show tenant name and initial domain** in settings before sign-in.
+Under **API permissions**, add the following Microsoft Graph delegated permissions:
+
+| Permission | Requirement | Purpose |
+| --- | --- | --- |
+| `NetworkAccess.Read.All` | Required | Retrieve the web category and category group |
+| `User.Read` | Optional | Retrieve the tenant name and initial domain |
+
+`NetworkAccess.Read.All` is the least-privileged delegated Graph permission documented for the [category lookup API](https://learn.microsoft.com/en-us/graph/api/networkaccess-connectivity-getwebcategorybyurl?view=graph-rest-beta). It also grants other Global Secure Access read permissions, although the extension does not expose those operations.
+
+Grant administrator consent for `NetworkAccess.Read.All` and handle optional `User.Read` consent according to your tenant's policy. Do not add application permissions or read/write scopes.
 
 ### 2. Sign in
 
 1. Open GSA Companion from the browser toolbar.
-2. Enter the Directory (tenant) ID and Application (client) ID.
-3. Select **Sign in** and authenticate with a work or school account with the active Global Secure Access Administrator role and the necessary GSA licensing and provisioning.
-4. Complete MFA or Conditional Access requirements when prompted.
+2. Enter your Directory (tenant) ID and Application (client) ID.
+3. If you only require category lookup, clear **Show tenant name and initial domain** before signing in. This option is enabled by default in v0.5.0 and requests the optional `User.Read` scope.
+4. Select **Sign in** and authenticate using a work or school account with the required permissions to access the web category checker.
+5. Complete any applicable MFA or Conditional Access requirements.
 
-The extension uses its own OAuth authorization code flow with PKCE; it does not extract the portal's access token. SPA sign-in and token redemption were demonstrated in the v0.3.0 test tenant.
+The extension uses its own OAuth authorization code flow with PKCE. It does not extract access tokens from the Entra portal.
 
 ### 3. Check a URL
 
-Navigate to **Global Secure Access > Secure > Web filtering policies** and refresh the portal tab. Select **URL Category Checker** next to the policy commands (or the navigation/floating fallback). Verify that the full connected tenant ID matches the portal, enter a public URL and select **Check category**.
+1. Open the Microsoft Entra admin center and navigate to **Global Secure Access > Secure > Web content filtering policies**.
+2. Refresh the portal tab if needed and open **URL Category Checker**.
+3. Verify that the connected tenant ID matches the intended tenant.
+4. Enter a public website URL and select **Check category**.
 
-For example, Microsoft documents `msn.com/en-us/sports` as returning `Sports` and `GeneralSurfing`. Actual results may change. This is a category lookup, not a test of whether a particular security profile permits or blocks traffic.
+The extension displays the category and category group returned by Microsoft Graph.
 
-## Authentication and permissions
+For example, in the v0.5.0 live test:
 
-| Permission | Purpose |
+| URL | Web category | Category group |
+| --- | --- | --- |
+| `netflix.com` | Streaming Media And Downloads | HighBandwidth |
+
+Categories may change over time. This is a category lookup utility, not an evaluation of whether your organization's security policies allow or block a website.
+
+## Authentication and browser permissions
+
+| Permission or host | Purpose |
 | --- | --- |
-| Graph delegated `NetworkAccess.Read.All` | Read category via the documented Graph beta endpoint. This scope allows other GSA reads as well. |
-| Graph delegated `User.Read` (optional) | Read basic organization name and verified domains using a fixed Graph v1.0 GET request. |
 | `identity` | Microsoft OAuth sign-in |
-| `storage` | Save app/tenant settings locally and retain the token in trusted session storage |
-| `https://entra.microsoft.com/*` | Add the checker to the portal page |
-| `https://login.microsoftonline.com/*` | Token exchange |
-| `https://graph.microsoft.com/*` | Category lookup |
+| `storage` | Store app/tenant settings locally and keep access tokens in trusted session storage |
+| `https://entra.microsoft.com/*` | Display the checker in the portal |
+| `https://login.microsoftonline.com/*` | Microsoft sign-in and token exchange |
+| `https://graph.microsoft.com/*` | Category lookup and optional tenant metadata |
 
-The extension calls a fixed category GET endpoint and encodes the supplied URL. When tenant details are enabled, it also calls `GET /v1.0/organization?$select=id,displayName,verifiedDomains` once at sign-in, validates the returned tenant ID, and uses the domain marked `isInitial`. A failed metadata lookup does not prevent category checking. No other Graph operations are exposed in its UI. Tokens stay in trusted extension session storage; closing settings does not disconnect. Sign in again after session expiry, extension reload or browser restart. Use Disconnect before switching tenants. The extension does not automatically detect portal tenant switches.
+The extension sends a fixed read-only category request to Microsoft Graph. If tenant details are enabled, it also requests basic organization properties through `GET /v1.0/organization?$select=id,displayName,verifiedDomains` at sign-in, verifies the organization ID and displays the domain marked `isInitial`. If tenant metadata retrieval fails after sign-in, category lookup can still work.
+
+Closing connection settings does not disconnect the session. Sign in again after session expiry, extension reload or browser restart. Disconnect before switching tenants: the extension does not automatically detect portal tenant changes.
 
 ## Privacy and security
 
-There is no publisher backend, telemetry or saved lookup history. The entered public hostname/path is sent to Microsoft Graph. Optional organization metadata is retained in session storage and displayed in the inline panel; mask identifiers before sharing screenshots. Do not enter confidential URLs: the inline UI shares the portal DOM, and shadow DOM is not a security boundary. Review the code and the broader delegated permission before installation on privileged admin browsers. See [Privacy](PRIVACY.md) and [Security](SECURITY.md).
+Authentication and API requests are sent directly to Microsoft. There is no publisher backend, telemetry or saved URL lookup history. Access tokens are stored in trusted extension session storage; optional tenant metadata is also retained for the session.
 
-## Upgrade from v0.4.0
+Do not enter confidential URLs or paths. The inline checker shares the portal DOM; shadow DOM is not a security boundary. Redact tenant information before sharing screenshots. Review the delegated permissions and your organization's browser security policies before installation.
 
-Reload the extension in its existing folder, add optional delegated `User.Read` if desired, disconnect and sign in again. Existing sessions may show unavailable metadata until reconnected. No browser permission or redirect URI changes are needed when the extension ID is unchanged.
+See [Privacy](PRIVACY.md) and [Security](SECURITY.md).
+
+## Validation
+
+The v0.5.0 release was demonstrated in a live test tenant, including sign-in, tenant metadata retrieval, full tenant ID display, bottom-right checker rendering and successful category lookup. The release commit also passed GitHub Actions JavaScript syntax checks, automated tests and version validation. CodeQL analysis for JavaScript/TypeScript and GitHub Actions completed successfully.
+
+Broader browser and tenant testing, lower-privileged roles, category-only mode, and independent security review remain pending. Successful CodeQL execution does not establish that there are no security findings. See [Validation report](TEST_REPORT.md).
 
 ## Troubleshooting
 
 | Issue | What to check |
 | --- | --- |
-| Checker not displayed | Reload the extension and Entra page; use a recognized GSA page. Command-bar and navigation matching are best effort. |
-| Redirect mismatch | Copy the exact redirect URI again; register the URI for each browser installation. |
-| AADSTS9002326 / AADSTS9002327 | Check SPA redirect registration and sign-in logs. Do not add a secret or enable implicit grants to bypass an error. |
-| Tenant details unavailable | Enable tenant details, check delegated User.Read and consent, and reconnect. Category checking can continue. |
+| Checker not displayed | Reload the extension and refresh the Entra tab. Use a recognized Global Secure Access page. Depending on the portal layout, the launcher may appear in the command bar, navigation area or bottom-right corner. Placement detection is best effort. |
+| Redirect mismatch | Copy the exact redirect URI shown in settings; register it for each extension installation. |
+| AADSTS9002326 / AADSTS9002327 | Check the SPA redirect registration and sign-in logs. Do not add a secret or enable implicit grants to bypass an error. |
+| Tenant details unavailable | Verify optional delegated User.Read consent, enable the tenant details option and reconnect. |
 | HTTP 401 | Reconnect the extension. |
-| HTTP 403 | Check delegated admin consent, active GSA role, licensing and provisioning. |
+| HTTP 403 | Check Graph administrator consent, the required Entra role and applicable service access. |
 | HTTP 429 | Wait before retrying; observe Microsoft Graph throttling. |
 
 ## Development
@@ -138,15 +159,23 @@ PUBLISHING.md  Community distribution checklist
 TEST_REPORT.md Validation status
 ```
 
+## Licensing
+
+GSA Companion is free and released under the [MIT License](LICENSE). The software license does not grant rights to Microsoft services or categorization data. Use of Microsoft Graph and Microsoft Entra services remains subject to Microsoft's applicable licensing requirements and [API Terms of Use](https://learn.microsoft.com/en-us/legal/microsoft-apis/terms-of-use).
+
 ## References
 
 - [Microsoft GSA web category checker](https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-check-web-content-filtering-categories)
 - [Microsoft Graph category lookup API](https://learn.microsoft.com/en-us/graph/api/networkaccess-connectivity-getwebcategorybyurl?view=graph-rest-beta)
+- [Global Secure Access licensing overview](https://learn.microsoft.com/en-us/entra/global-secure-access/overview-what-is-global-secure-access#licensing-overview)
+- [Microsoft Graph list organization API](https://learn.microsoft.com/en-us/graph/api/organization-list?view=graph-rest-1.0)
 - [OAuth authorization code flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow)
 - [Chrome extension documentation](https://developer.chrome.com/docs/extensions/)
 
 ## Disclaimer
 
-This is a free, independent community project created to help IT professionals working with Microsoft Entra Global Secure Access. It is not an official Microsoft product and is not supported or endorsed by Microsoft. It is provided as-is, without warranty or support commitments. The underlying Microsoft Graph API is in beta; Microsoft does not support beta APIs for production use. Review Microsoft's API terms and your organization's policies before use or distribution. Validate in a test environment first.
+This is a free, independent community project, not an official Microsoft product. It is not endorsed or supported by Microsoft. The extension uses a Microsoft Graph beta API, which Microsoft does not support for production use. Use a test tenant and dedicated browser profile for evaluation. The software is provided as-is, without warranty or support commitments.
 
-Copyright (c) 2026 Sreejith Reghunathan Pillai. Licensed under the [MIT License](LICENSE).
+Feedback and suggestions are welcome through GitHub Issues. Report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+
+Copyright (c) 2026 Sreejith Reghunathan Pillai.
