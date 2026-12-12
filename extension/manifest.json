@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "GSA Companion",
+  "version": "0.3.0",
+  "version_name": "0.3.0 developer preview",
+  "description": "Independent, tenant-controlled URL category lookup for Microsoft Entra Global Secure Access.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "identity",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://graph.microsoft.com/*",
+    "https://login.microsoftonline.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://entra.microsoft.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
+    }
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "GSA Companion settings",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src https://login.microsoftonline.com https://graph.microsoft.com; base-uri 'none'; form-action 'none'"
+  }
+}
