@@ -15,3 +15,7 @@ The committed content script parsed successfully. Five isolated mock-DOM checks 
 ## v0.4.0 validation pending
 
 Confirm the new command-bar placement on V1/V2, fallback placement, narrow windows, portal navigation and re-rendering, connection label, tenant ID display, and rerun the automated tests. Validate Edge and Chrome separately, tenant switching, expiry, consent revocation, MFA/CA, and independent security review before wider distribution. The inline panel shares the portal DOM; shadow DOM is not a security boundary.
+
+## v0.5.0
+
+Maintainer screenshot confirms v0.4.0 returned Netflix's category successfully, showed Connection settings, and used the floating launcher; the panel was at the upper right. v0.5.0 restores bottom-right placement and adds optional tenant metadata. Live validation of the new version is pending, including User.Read consent, initial domain detection, metadata failures and tenant switching.

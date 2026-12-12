@@ -1,4 +1,18 @@
 export const SCOPE = 'https://graph.microsoft.com/NetworkAccess.Read.All';
+export const TENANT_SCOPE = 'https://graph.microsoft.com/User.Read';
+export const ORGANIZATION_URL = 'https://graph.microsoft.com/v1.0/organization?$select=id,displayName,verifiedDomains';
+export function requestedScopes(config) { return SCOPE + (config.includeTenantDetails ? ' ' + TENANT_SCOPE : ''); }
+export function organizationDetails(data, tenantId) {
+  const org=Array.isArray(data?.value)&&data.value.length===1?data.value[0]:null;
+  if(!org||typeof org.id!=='string'||org.id.toLowerCase()!==tenantId.toLowerCase()) throw new Error('Organization does not match the connected tenant.');
+  const domain=Array.isArray(org.verifiedDomains)?org.verifiedDomains.find(d=>d?.isInitial===true&&typeof d.name==='string'&&/^[a-z0-9][a-z0-9-]*\.onmicrosoft\.com$/i.test(d.name)):null;
+  return {tenantName:typeof org.displayName==='string'?org.displayName.trim().slice(0,256):'',initialDomain:domain?domain.name.toLowerCase():''};
+}
+export async function loadTenantDetails(token, tenantId, fetcher=fetch) {
+  const res=await fetcher(ORGANIZATION_URL,{method:'GET',headers:{Authorization:'Bearer '+token,Accept:'application/json'},credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
+  if(!res.ok)throw new Error('Tenant details unavailable.');
+  return organizationDetails(await res.json(),tenantId);
+}
 export const GRAPH_PATH = "/beta/networkaccess/connectivity/getWebCategoryByUrl(url='@url')";
 export const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function settings(tenant, client) {
@@ -31,7 +45,7 @@ export async function pkce() { const verifier = randomValue(); return {verifier,
 export function authorizeUrl(config, redirect, state, challenge) {
   const {tenantId, clientId} = settings(config.tenantId, config.clientId);
   const url = new URL(`https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/authorize`);
-  url.search = new URLSearchParams({client_id:clientId, response_type:'code', response_mode:'query', redirect_uri:redirect, scope:SCOPE, state, code_challenge:challenge, code_challenge_method:'S256', prompt:'select_account'});
+  url.search = new URLSearchParams({client_id:clientId, response_type:'code', response_mode:'query', redirect_uri:redirect, scope:requestedScopes(config), state, code_challenge:challenge, code_challenge_method:'S256', prompt:'select_account'});
   return url.toString();
 }
 export function authCode(callback, redirect, state) {
@@ -43,7 +57,7 @@ export function authCode(callback, redirect, state) {
 }
 export function tokenRequest(config, redirect, code, verifier) {
   const {tenantId, clientId} = settings(config.tenantId, config.clientId);
-  return {url:`https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token`, body:new URLSearchParams({client_id:clientId, grant_type:'authorization_code', code, redirect_uri:redirect, code_verifier:verifier, scope:SCOPE})};
+  return {url:`https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token`, body:new URLSearchParams({client_id:clientId, grant_type:'authorization_code', code, redirect_uri:redirect, code_verifier:verifier, scope:requestedScopes(config)})};
 }
 export function acceptToken(data, now=Date.now()) {
   const scopes = String(data.scope || '').split(/\s+/).map(x=>x.replace(/^https:\/\/graph\.microsoft\.com\//i,''));

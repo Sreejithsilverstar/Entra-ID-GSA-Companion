@@ -6,7 +6,7 @@ I created this free community project after seeing customers struggle to find th
 
 **Author:** Sreejith Reghunathan Pillai, Microsoft MVP
 
-> Developer preview (v0.4.0). Version 0.3.0 was validated in a live test tenant for sign-in, portal integration and a successful category lookup. The updated command-bar placement in v0.4.0 still needs live testing. Use a test tenant and dedicated browser profile.
+> Developer preview (v0.5.0). Live sign-in and Netflix categorization succeeded in v0.3.0 and v0.4.0. The bottom-right panel and optional tenant metadata in v0.5.0 require live validation. Use a test tenant and dedicated browser profile.
 
 ## Supported browsers
 
@@ -27,7 +27,7 @@ No build or npm install is required. The extension is not yet published to eithe
 
 - Adds a URL Category Checker command beside Create policy / Refresh on supported Web Filtering Policies pages when the command bar is detected. Falls back to the navigation entry or floating button on other supported GSA layouts.
 - Retrieves the web category and category group directly from Microsoft Graph.
-- Shows a shortened tenant ID and lookup timestamp. Select Connection settings to view the full tenant ID.
+- Opens the checker at the bottom-right. Displays the full tenant ID, and optionally the connected organization's display name and initial onmicrosoft.com domain.
 - Uses the customer's own delegated Entra permissions. No publisher backend or client secret is required.
 
 ### Live validation
@@ -38,7 +38,7 @@ On 12 December 2026, v0.3.0 successfully returned the following result in a test
 | --- | --- | --- |
 | `netflix.com` | Streaming Media And Downloads | HighBandwidth |
 
-The test confirmed extension installation, sign-in, the floating portal launcher and a live Graph result. The v0.4.0 command-bar placement is a new change and has not yet been verified in the live portal.
+The test confirmed extension installation, sign-in, the floating portal launcher and a live Graph result. A v0.4.0 screenshot also confirms a successful Netflix result and the Connection settings label; the floating launcher remained in use. New v0.5.0 metadata and panel placement are pending live testing.
 
 <!-- Screenshot files: upload redacted docs/images/live-category-result.webp, connection-settings.webp, portal-launcher.webp and portal-checker.webp, then uncomment the image links below. -->
 <!--
@@ -66,7 +66,7 @@ In your test tenant, go to **Entra ID > App registrations > New registration**.
 - Implicit grants: disabled
 - Client secret: not required
 
-Under **API permissions**, add Microsoft Graph delegated `NetworkAccess.Read.All`. Remove unused `User.Read` if present and grant administrator consent. Do not add application permissions.
+Under **API permissions**, add Microsoft Graph delegated `NetworkAccess.Read.All`. For optional tenant name and initial domain, also add delegated `User.Read` (or leave the existing permission in place). Grant administrator consent for the required scopes according to your tenant's policy. Do not add application permissions. To use category lookup alone, clear **Show tenant name and initial domain** in settings before sign-in.
 
 ### 2. Sign in
 
@@ -79,7 +79,7 @@ The extension uses its own OAuth authorization code flow with PKCE; it does not 
 
 ### 3. Check a URL
 
-Navigate to **Global Secure Access > Secure > Web filtering policies** and refresh the portal tab. Select **URL Category Checker** next to the policy commands (or the navigation/floating fallback). Check the shortened tenant ID against your portal; open **Connection settings** to see the full tenant ID, enter a public URL and select **Check category**.
+Navigate to **Global Secure Access > Secure > Web filtering policies** and refresh the portal tab. Select **URL Category Checker** next to the policy commands (or the navigation/floating fallback). verify that the full connected tenant ID matches the portal, enter a public URL and select **Check category**.
 
 For example, Microsoft documents `msn.com/en-us/sports` as returning `Sports` and `GeneralSurfing`. Actual results may change. This is a category lookup, not a test of whether a particular security profile permits or blocks traffic.
 
@@ -88,17 +88,22 @@ For example, Microsoft documents `msn.com/en-us/sports` as returning `Sports` an
 | Permission | Purpose |
 | --- | --- |
 | Graph delegated `NetworkAccess.Read.All` | Read category via the documented Graph beta endpoint. This scope allows other GSA reads as well. |
+| Graph delegated `User.Read` (optional) | Read basic organization name and verified domains using a fixed Graph v1.0 GET request. |
 | `identity` | Microsoft OAuth sign-in |
 | `storage` | Save app/tenant settings locally and retain the token in trusted session storage |
 | `https://entra.microsoft.com/*` | Add the checker to the portal page |
 | `https://login.microsoftonline.com/*` | Token exchange |
 | `https://graph.microsoft.com/*` | Category lookup |
 
-The extension calls a fixed GET endpoint and encodes the supplied URL. No other Graph operations are exposed in its UI. Tokens stay in trusted extension session storage; closing settings does not disconnect. Sign in again after session expiry, extension reload or browser restart. Use Disconnect before switching tenants. The extension does not automatically detect portal tenant switches.
+The extension calls a fixed category GET endpoint and encodes the supplied URL. When tenant details are enabled, it also calls `GET /v1.0/organization?$select=id,displayName,verifiedDomains` once at sign-in, validates the returned tenant ID, and uses the domain marked `isInitial`. A failed metadata lookup does not prevent category checking. No other Graph operations are exposed in its UI. Tokens stay in trusted extension session storage; closing settings does not disconnect. Sign in again after session expiry, extension reload or browser restart. Use Disconnect before switching tenants. The extension does not automatically detect portal tenant switches.
 
 ## Privacy and security
 
-There is no publisher backend, telemetry or saved lookup history. The entered public hostname/path is sent to Microsoft Graph. Do not enter confidential URLs: the inline UI shares the portal DOM, and shadow DOM is not a security boundary. Review the code and the broader delegated permission before installation on privileged admin browsers. See [Privacy](PRIVACY.md) and [Security](SECURITY.md).
+There is no publisher backend, telemetry or saved lookup history. The entered public hostname/path is sent to Microsoft Graph. Optional organization metadata is retained in session storage and displayed in the inline panel; mask identifiers before sharing screenshots. Do not enter confidential URLs: the inline UI shares the portal DOM, and shadow DOM is not a security boundary. Review the code and the broader delegated permission before installation on privileged admin browsers. See [Privacy](PRIVACY.md) and [Security](SECURITY.md).
+
+## Upgrade from v0.4.0
+
+Reload the extension in its existing folder, add optional delegated `User.Read` if desired, disconnect and sign in again. Existing sessions may show unavailable metadata until reconnected. No browser permission or redirect URI changes are needed when the extension ID is unchanged.
 
 ## Troubleshooting
 
@@ -107,6 +112,7 @@ There is no publisher backend, telemetry or saved lookup history. The entered pu
 | Checker not displayed | Reload the extension and Entra page; use a recognized GSA page. Command-bar and navigation matching are best effort. |
 | Redirect mismatch | Copy the exact redirect URI again; register the URI for each browser installation. |
 | AADSTS9002326 / AADSTS9002327 | Check SPA redirect registration and sign-in logs. Do not add a secret or enable implicit grants to bypass an error. |
+| Tenant details unavailable | Enable tenant details, check delegated User.Read and consent, and reconnect. Category checking can continue. |
 | HTTP 401 | Reconnect the extension. |
 | HTTP 403 | Check delegated admin consent, active GSA role, licensing and provisioning. |
 | HTTP 429 | Wait before retrying; observe Microsoft Graph throttling. |

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — Developer preview
+- Restore the bottom-right checker panel; retain command-bar/navigation/floating launcher fallbacks.
+- Display full tenant ID, organization display name and initial onmicrosoft.com domain.
+- Add optional delegated User.Read for tenant metadata, queried once on sign-in; category-only mode remains available.
+- Record successful v0.4.0 live lookup; v0.5.0 live validation pending.
+
 ## 0.4.0 — Developer preview
 - Prefer a URL Category Checker command beside Create policy / Refresh on Web Filtering Policies pages, with navigation and floating fallbacks.
 - Open the checker at the upper right, outside the command-bar layout.

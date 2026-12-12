@@ -16,7 +16,7 @@ async function getSession(){
 }
 export async function handlePortal(message){
   if(message.type==='GSA_OPEN_SETTINGS'){await openSettings();return {ok:true};}
-  if(message.type==='GSA_STATUS'){const s=await getSession();return {ok:true,connected:!!s,tenantId:s?.tenantId||'',expiresAt:s?.expiresAt||0};}
+  if(message.type==='GSA_STATUS'){const s=await getSession();return {ok:true,connected:!!s,tenantId:s?.tenantId||'',expiresAt:s?.expiresAt||0,tenantName:typeof s?.tenantName==='string'?s.tenantName.slice(0,256):'',initialDomain:typeof s?.initialDomain==='string'?s.initialDomain.slice(0,256):''};}
   if(message.type!=='GSA_LOOKUP')return {ok:false,error:'Unsupported operation.'};
   if(typeof message.url!=='string'||typeof message.tenantId!=='string')return {ok:false,error:'Invalid request.'};
   if(inFlight||Date.now()<nextLookup)return {ok:false,error:'Please wait before retrying.'};
