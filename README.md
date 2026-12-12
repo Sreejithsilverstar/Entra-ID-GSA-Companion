@@ -6,7 +6,7 @@ I created this free community project after seeing customers struggle to find th
 
 **Author:** Sreejith Reghunathan Pillai, Microsoft MVP
 
-> Developer preview (v0.3.0). Use a test tenant and a dedicated browser profile. Live authentication and portal integration still require validation.
+> Developer preview (v0.3.0). Initial testing shows a connected session and the checker opening in the live Entra portal. Successful category retrieval, tenant switching and broader security validation remain pending. Use a test tenant and a dedicated browser profile.
 
 ## Supported browsers
 
@@ -30,9 +30,23 @@ No build or npm install is required. The extension is not yet published to eithe
 - Displays the connected tenant and lookup timestamp.
 - Uses the customer's own delegated Entra permissions. No publisher backend or client secret is required.
 
-![Illustrative category checker interface](docs/images/category-checker.svg)
+### Screenshots from the Entra admin center
 
-*Illustration only; not a live Entra screenshot. Menu placement depends on the portal layout.*
+The following screenshots show the connection settings and the checker in a test tenant. Identifiers are redacted. In this portal layout, the extension uses its floating launcher.
+
+**1. Connect the extension to Microsoft Entra ID**
+
+![Connected extension settings](docs/images/connection-settings.webp)
+
+**2. Open Web content filtering policies**
+
+![URL Category Checker launcher](docs/images/portal-launcher.webp)
+
+**3. Open URL Category Checker and enter a website**
+
+![Inline URL Category Checker](docs/images/portal-checker.webp)
+
+The screenshots show the initial connected session and portal integration, not a completed category lookup.
 
 ## How to configure
 
